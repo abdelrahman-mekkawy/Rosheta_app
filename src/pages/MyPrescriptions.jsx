@@ -2,8 +2,7 @@ import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext.jsx";
 
 export default function MyPrescriptions() {
-  const { user, prescriptions } = useApp();
-  const mine = prescriptions.filter((r) => r.patient === user.name);
+  const { user, prescriptions, dataLoading } = useApp();
   const first = user.name.split(" ")[0];
 
   return (
@@ -16,17 +15,25 @@ export default function MyPrescriptions() {
       </div>
 
       <div className="stack">
-        {mine.map((r) => (
+        {prescriptions.map((r) => (
           <div key={r.id} className="card rx-item">
             <span className="rx-icon" aria-hidden="true">℞</span>
             <div className="grow">
               <strong>{r.date}</strong>
-              <p className="muted">{r.doctor}</p>
+              <p className="muted">
+                {r.doctor} · {r.medication}
+              </p>
             </div>
-            <Link to={`/prescriptions/${r.id}`} className="btn sm outline">View</Link>
+            <Link to={`/prescriptions/${r.id}`} className="btn sm outline">
+              View
+            </Link>
           </div>
         ))}
-        {mine.length === 0 && <p className="muted">No prescriptions yet. They will appear here once your doctor writes one.</p>}
+        {!dataLoading && prescriptions.length === 0 && (
+          <p className="muted">
+            No prescriptions yet. They will appear here once your doctor writes one.
+          </p>
+        )}
       </div>
     </>
   );
