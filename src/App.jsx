@@ -8,17 +8,20 @@ import WritePrescription from "./pages/WritePrescription.jsx";
 import MyPrescriptions from "./pages/MyPrescriptions.jsx";
 import PrescriptionDetails from "./pages/PrescriptionDetails.jsx";
 
-// حماية الـ routes حسب الدور
+const home = (u) => (u.role === "doctor" ? "/dashboard" : "/my-prescriptions");
+
 function Protected({ role, children }) {
-  const { user } = useApp();
+  const { user, authLoading } = useApp();
+  if (authLoading) return <div className="content"><p className="muted">Loading...</p></div>;
   if (!user) return <Navigate to="/" replace />;
   if (role && user.role !== role) return <Navigate to={home(user)} replace />;
   return <Layout>{children}</Layout>;
 }
-const home = (u) => (u.role === "doctor" ? "/dashboard" : "/my-prescriptions");
 
 export default function App() {
-  const { user } = useApp();
+  const { user, authLoading } = useApp();
+  if (authLoading) return <div className="content"><p className="muted">Loading...</p></div>;
+
   return (
     <Routes>
       <Route path="/" element={user ? <Navigate to={home(user)} replace /> : <Auth />} />
